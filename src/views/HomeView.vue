@@ -16,6 +16,7 @@ const currentFilter = ref({
   ageGroup: null,
   status: null,
   nationality: null,
+  year: '2024',
 })
 const allPrefectureData = ref([]) // полный набор данных
 const filteredData = ref([])
@@ -33,7 +34,7 @@ function pickPrefecture(prefecture: string) {
   // console.log(prefecture, 'pickPrefecture')
 }
 
-function applyFilter(filters: Record<string, string>) {
+function applyFilter(filters: Record<string, string | null>) {
   const params = new URLSearchParams()
   Object.entries(filters).forEach(([key, value]) => {
     if (value) params.set(key, value)
@@ -45,7 +46,7 @@ function applyFilter(filters: Record<string, string>) {
 
 const getstatsRecords = async () => {
   try {
-    const response = await fetch(`http://localhost:8080/records?${paramsString.value}`)
+    const response = await fetch(`http://localhost:8080/records?${paramsString.value.toString()}`)
     foreignersData.value = await response.json()
   } catch (e) {
     console.error(e)
@@ -53,7 +54,7 @@ const getstatsRecords = async () => {
 }
 
 onMounted(async () => {
-  await getstatsRecords()
+  applyFilter(currentFilter.value)
 })
 </script>
 

@@ -1,28 +1,28 @@
 <template>
   <div class="map-header">
     <select v-model="gender">
-      <option value="">Пол: Все</option>
+      <option value="">性別: すべて</option>
       <option v-for="(item, i) in availableFilters.genders" :value="item" :key="`genders${i}`">
         {{ item }}
       </option>
     </select>
 
     <select v-model="ageGroup">
-      <option value="">Возраст: Все</option>
+      <option value="">年齢: すべて</option>
       <option v-for="(item, i) in availableFilters.ageGroups" :value="item" :key="`ageGroups${i}`">
         {{ item }}
       </option>
     </select>
 
     <select v-model="visaStatus">
-      <option value="">Виза: Все</option>
+      <option value="">ビザ: すべて</option>
       <option v-for="(item, i) in availableFilters.statuses" :value="item" :key="`statuses${i}`">
         {{ item }}
       </option>
     </select>
 
     <select v-model="nationality">
-      <option value="">Nation: Все</option>
+      <option value="">国籍: すべて</option>
       <option
         v-for="(item, i) in availableFilters.nationalities"
         :value="item"
@@ -80,17 +80,46 @@ onMounted(() => getAvailableFilters())
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  display: flex;
-  gap: 1rem;
-  padding: 1rem;
-  //background: #f3f4f6;
-  border-bottom: 1px solid #ccc;
-  top: 0;
-  background: white;
   z-index: 1001;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  top: 1%;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.8);
+  border-bottom: 1px solid #ddd;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 
   select {
-    max-width: 100px;
+    padding: 0.5rem 1rem;
+    border: 1px solid #ccc;
+    border-radius: 0.5rem;
+    background-color: #fff;
+    font-size: 0.95rem;
+    color: #333;
+    max-width: 130px;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+
+    &:hover {
+      border-color: #999;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: #007bff;
+      box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.2);
+    }
+  }
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: stretch;
+
+    select {
+      width: 100%;
+    }
   }
 }
 </style>

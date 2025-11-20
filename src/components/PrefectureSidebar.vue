@@ -1,24 +1,49 @@
 <template>
   <aside class="sidebar" :class="{ visible: visible }">
-    <button class="close" @click="$emit('close')" aria-label="Закрыть сайдбар">×</button>
-
+    <button class="close" aria-label="Закрыть" @click="$emit('close')">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="20"
+        height="20"
+        fill="currentColor"
+        viewBox="0 0 20 20"
+      >
+        <path
+          fill-rule="evenodd"
+          d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+          clip-rule="evenodd"
+        />
+      </svg>
+    </button>
     <template v-if="prefecture">
       <h2 class="sidebar-title">{{ prefecture.prefName }}</h2>
       <section class="top-nations">
         <h3>上位10の国籍</h3>
+        <p class="section-subtitle">*この都道府県で最も多い外国籍</p>
         <ul>
           <li v-for="(item, index) in top5Nations" :key="index">
-            <span>{{ item.nationality }}</span>
+            <div class="flag-text">
+              <img
+                :src="`https://flagcdn.com/w40/${item.flagCode}.png`"
+                :alt="item.nationality"
+                width="20"
+                height="14"
+                loading="lazy"
+              />
+              <span>{{ item.nationality }}</span>
+            </div>
             <strong>{{ item.count.toLocaleString() }}人</strong>
           </li>
         </ul>
       </section>
       <section class="other-nations" v-if="donutSeries.length > 0">
         <h3>その他の国籍</h3>
+        <p class="section-subtitle">*上位10位以外の構成比</p>
         <apexchart width="100%" type="pie" :options="donutOptions" :series="donutSeries" />
       </section>
       <section>
         <h3>ジェンダー構造</h3>
+        <p class="section-subtitle">*男女別の人口構成比</p>
         <apexchart
           width="100%"
           type="donut"
@@ -28,6 +53,7 @@
       </section>
       <section>
         <h3>ビザのステータス</h3>
+        <p class="section-subtitle">*ビザの種類別の構成比 (%)</p>
         <apexchart
           height="300"
           width="100%"
@@ -38,6 +64,7 @@
       </section>
       <section>
         <h3>年齢層</h3>
+        <p class="section-subtitle">*年齢グループ別の構成比 (%)</p>
         <apexchart
           width="100%"
           height="300"
@@ -53,6 +80,7 @@
 <script setup lang="ts">
 import { computed, onMounted, toRefs } from 'vue'
 import { ageGroupColorScale, nationalityColorScale, visaStatusColorScale } from '@/utils/colors.ts'
+import { countryNameToCode } from '@/utils/countries-flags'
 
 const props = defineProps({
   visible: Boolean,
@@ -82,7 +110,22 @@ const sortedPrefData = computed(() => {
     .sort((a, b) => b.count - a.count)
 })
 
-const top5Nations = computed(() => sortedPrefData.value.slice(0, 10))
+function normalizeCountryName(raw: string): string {
+  return raw.replace(/^\d+_\d+：?/, '').trim()
+}
+
+const top5Nations = computed(() => {
+  const slicedCountries = sortedPrefData.value.slice(0, 10)
+  const countriesWithFlags = slicedCountries.map((country) => {
+    const code = countryNameToCode[normalizeCountryName(country.nationality)] || 'un'
+    return {
+      ...country,
+      flagCode: code,
+    }
+  })
+
+  return countriesWithFlags
+})
 
 const otherNationalities = computed(
   () => sortedPrefData.value.slice(10), // Всё после топ‑10
@@ -194,7 +237,7 @@ const visaChartSeries = computed(() => {
   return [
     {
       name: '構成比',
-      data: sorted.map(([, count]) => +((count / total) * 100).toFixed(1))
+      data: sorted.map(([, count]) => +((count / total) * 100).toFixed(1)),
     },
   ]
 })
@@ -220,7 +263,7 @@ const visaChartOptions = computed(() => {
       },
     },
     colors: visaStatusColorScale,
-    dataLabels:
+    dataLabels: {
       enabled: true,
       formatter: (val, opts) => {
         const label = opts.w.globals.labels[opts.dataPointIndex]
@@ -247,7 +290,6 @@ const visaChartOptions = computed(() => {
     },
     legend: { show: false },
   }
-
 })
 
 const ageChartSeries = computed(() => {
@@ -330,32 +372,16 @@ onMounted(() => {})
 </script>
 
 <style scoped lang="scss">
-.close {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  background: none;
-  font-size: 24px;
-  border: none;
-  cursor: pointer;
-  color: #6b7280;
-  transition: color 0.2s ease;
-
-  &:hover {
-    color: #111827;
-  }
-}
-
 .sidebar {
   position: fixed;
   top: 0;
   right: 0;
-  width: 320px;
+  width: 340px;
   height: 100%;
-  background: white;
-  border-left: 1px solid #ccc;
-  padding: 1rem;
-  box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  border-left: 1px solid #e5e7eb;
+  padding: 2rem 1.5rem 3rem;
+  box-shadow: -4px 0 12px rgba(0, 0, 0, 0.05);
   overflow-y: auto;
   z-index: 1001;
   transform: translateX(100%);
@@ -363,59 +389,109 @@ onMounted(() => {})
   transition:
     transform 0.3s ease-in-out,
     opacity 0.3s ease-in-out;
+  font-family: 'Inter', sans-serif;
 
-  //&:after {
-  //  content: '';
-  //  position: absolute;
-  //  bottom: 0;
-  //  left: 0;
-  //  right: 0;
-  //  height: 16px;
-  //  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #f9fafb);
-  //}
+  &.visible {
+    transform: translateX(0%);
+    opacity: 1;
+  }
+
+  section {
+    background: #f9fafb;
+    border-radius: 0.75rem;
+    padding: 1rem 1.25rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    margin-bottom: 1.5rem;
+
+    h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      color: #1f2937;
+    }
+  }
+
+  .sidebar-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid #f3f4f6;
+    padding-bottom: 0.5rem;
+  }
+
+  .top-nations ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .top-nations li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px dashed #e5e7eb;
+    font-size: 0.95rem;
+    color: #374151;
+
+    span {
+      flex: 1;
+    }
+
+    strong {
+      font-family: 'Roboto Mono', monospace; // подключи Google Fonts
+      text-align: right;
+      display: inline-block;
+      min-width: 80px;
+      font-weight: 600;
+      color: #111827;
+      white-space: nowrap;
+    }
+  }
+
+  .close {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    background: none;
+    font-size: 1.75rem;
+    font-weight: 400;
+    border: none;
+    cursor: pointer;
+    color: #6b7280;
+    transition: color 0.2s ease;
+    padding: 0;
+    line-height: 1;
+
+    &:hover {
+      color: #111827;
+    }
+  }
+
+  /* Optional scrollbar styling */
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
 }
-
-.sidebar.visible {
-  transform: translateX(0%);
-  opacity: 1;
-}
-
-.sidebar-title {
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: #111827; /* dark gray */
+.section-subtitle {
+  font-size: 0.65rem;
+  color: #6b7280;
   margin-bottom: 1rem;
 }
 
-.top-nations h3 {
-  font-size: 1.1rem;
-  color: #374151;
-  margin-bottom: 0.5rem;
-}
-
-.top-nations ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.top-nations li {
+.flag-text {
   display: flex;
-  justify-content: space-between;
-  padding: 0.3rem 0;
-  border-bottom: 1px dashed #e5e7eb;
-  font-size: 0.95rem;
-}
-
-.nation-select {
-  width: 100%;
-  padding: 0.5rem;
-  font-size: 1rem;
-  margin-bottom: 0.5rem;
-}
-
-.nation-details {
-  font-size: 1rem;
-  color: #111827;
+  align-items: center;
+  gap: 0.5rem;
 }
 </style>
