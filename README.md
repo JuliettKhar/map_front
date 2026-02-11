@@ -1,18 +1,54 @@
-# foreign-map
+# Foreigners Map (Japan)
 
-This template should help get you started developing with Vue 3 in Vite.
+Interactive web map that visualizes the distribution of foreign residents in Japan using official e-Stat data.
 
-## Recommended IDE Setup
+Frontend application built with Vue 3 + TypeScript and Leaflet.
 
-[VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+## Live architecture
 
-## Type Support for `.vue` Imports in TS
+Frontend: Vue 3 + TypeScript  
+Backend: Kotlin + Spring Boot  
+Database: PostgreSQL  
+Data source: Japanese government statistics (e-Stat)
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+Backend repository:
+👉 https://github.com/JuliettKhar/foreigners-map-back
 
-## Customize configuration
+---
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+## Features
+
+- Prefecture-level visualization
+- Choropleth-style map coloring
+- Data-driven UI
+- API-based data fetching
+- Clean component structure
+
+---
+
+## Tech Stack
+
+- Vue 3
+- TypeScript
+- Vite
+- Leaflet
+- Axios
+- ESLint + Prettier
+
+---
+
+## Local Development
+
+```bash
+npm install
+npm run dev
+
+
+### Install & run
+```bash
+npm install
+npm run dev
+
 
 ## Project Setup
 
@@ -37,3 +73,12 @@ npm run build
 ```sh
 npm run lint
 ```
+
+## Roadmap
+
+- [x] Basic prefecture-level visualization
+- [x] Backend API with PostgreSQL
+- [ ] Automated e-Stat ingestion
+- [ ] Docker setup
+- [ ] Test coverage
+- [ ] CI pipeline
